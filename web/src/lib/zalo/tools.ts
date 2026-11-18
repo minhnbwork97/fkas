@@ -123,22 +123,17 @@ export function buildTools(ctx: ToolContext): ToolSet {
           .min(0)
           .max(10)
           .default(0)
-          .describe("Số bạn đi cùng, chỉ khi người hỏi cũng đi (Attending)"),
+          .describe(
+            "Số bạn đi cùng; nếu người hỏi không đi nhưng có bạn đi thay/đi hộ thì để status NotGoing và guestCount = số bạn đó (tiền sân của họ tính cho người hỏi)"
+          ),
         isLate: z.boolean().default(false).describe("Đi nhưng đến muộn"),
         note: z
           .string()
           .max(200)
           .optional()
-          .describe("Ghi chú cho BTC, VD 'có 1 bạn đi thay' khi người hỏi không đi"),
+          .describe("Ghi chú thêm cho BTC nếu có"),
       }),
       execute: async ({ matchId, status, guestCount, isLate, note }) => {
-        // The team only counts friends who come along with a member
-        if (status !== "Attending" && guestCount > 0) {
-          return {
-            error:
-              "Chỉ tính bạn đi cùng khi người hỏi cũng đi. Nếu người hỏi không đi mà có bạn đi thay, gọi lại với guestCount 0 và ghi vào note.",
-          };
-        }
         const match = await resolveMatch(matchId);
         if (!match) return { error: "Không tìm thấy trận" };
         if (match.status === "Settled") return { error: "Trận này đã chốt tiền, không điểm danh được nữa" };

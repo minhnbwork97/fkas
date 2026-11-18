@@ -117,7 +117,7 @@ export default function SettlementPage() {
                     item.memberAttended ?? item.status === "Attending",
                   guestsAttended:
                     item.guestsAttended ??
-                    (item.status === "Attending" ? item.guestCount : 0),
+                    item.guestCount,
                 })
               );
               setAttendance(attendanceData);

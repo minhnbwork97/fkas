@@ -135,7 +135,8 @@ export async function runDailyReminders(now = new Date()) {
 
   for (const match of matchesToday) {
     const going = match.intents.filter((i) => i.status === "Attending");
-    const guests = going.reduce((sum, i) => sum + i.guestCount, 0);
+    // Friends count even when the member can't come
+    const guests = match.intents.reduce((sum, i) => sum + i.guestCount, 0);
     const deadline = attendanceDeadline(match.dateTime);
     const beforeDeadline = now < deadline;
     const link = `${siteUrl()}/m/${match.id}`;

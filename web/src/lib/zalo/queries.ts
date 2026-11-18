@@ -92,7 +92,9 @@ export async function describeMatch(
     orderBy: { createdAt: "asc" },
   });
   const going = intents.filter((i) => i.status === "Attending");
-  const guests = going.reduce((sum, i) => sum + i.guestCount, 0);
+  // Friends count even when the member can't come (they play in their place)
+  const guests = intents.reduce((sum, i) => sum + i.guestCount, 0);
+  const standIns = intents.filter((i) => i.status !== "Attending" && i.guestCount > 0);
   const mine = intents.find((i) => i.player.id === playerId);
   const name = (i: (typeof intents)[number]) =>
     `${i.player.name}${i.guestCount ? ` (+${i.guestCount})` : ""}${i.isLate ? " (đến muộn)" : ""}`;
@@ -107,6 +109,7 @@ export async function describeMatch(
     members: going.length,
     guests,
     going: going.map(name),
+    friendsInPlaceOf: standIns.map((i) => `${i.guestCount} bạn của ${i.player.name} (${i.player.name} không đi)`),
     tentative: intents.filter((i) => i.status === "Tentative").map(name),
     notGoing: intents.filter((i) => i.status === "NotGoing").map((i) => i.player.name),
     myStatus: mine

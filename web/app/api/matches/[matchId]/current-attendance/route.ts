@@ -41,7 +41,8 @@ export async function GET(
       (a) => a.status === "Attending"
     ).length;
     const totalGuests = attendance.reduce(
-      (sum, a) => sum + (a.status === "Attending" ? a.guestCount : 0),
+      // Friends count even when the member can't come (they play in their place)
+      (sum, a) => sum + a.guestCount,
       0
     );
     const totalAttending = attendingCount + totalGuests;

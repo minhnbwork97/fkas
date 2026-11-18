@@ -718,6 +718,11 @@ export const MatchAttendance: React.FC = () => {
         <div className="grid grid-cols-1">
           <div className="space-y-2">
             <Label className="text-sm sm:text-base">Thêm Bạn Bè</Label>
+            {status !== "Attending" && (
+              <p className="text-xs text-gray-500">
+                Bạn không đi nhưng có bạn đi thay? Nhập số người đi hộ, tiền sân của họ tính cho bạn.
+              </p>
+            )}
             <Input
               type="number"
               min={0}
@@ -992,7 +997,7 @@ export const MatchAttendance: React.FC = () => {
 
               {/* Confirmed Attendees List */}
               {currentAttendance.attendance.filter(
-                (p) => p.status === "Attending"
+                (p) => p.status === "Attending" || p.guestCount > 0
               ).length > 0 && (
                 <div className="space-y-2">
                   <h3 className="kit-label text-gray-600">
@@ -1000,7 +1005,10 @@ export const MatchAttendance: React.FC = () => {
                   </h3>
                   <div className="max-h-48 sm:max-h-56 overflow-y-auto space-y-1">
                     {currentAttendance.attendance
-                      .filter((player) => player.status === "Attending")
+                      .filter(
+                        (player) =>
+                          player.status === "Attending" || player.guestCount > 0
+                      )
                       .map((player, index) => (
                         <div
                           key={index}
@@ -1016,6 +1024,11 @@ export const MatchAttendance: React.FC = () => {
                             {player.guestCount > 0 && (
                               <span className="text-gray-600 text-xs flex-shrink-0">
                                 +{player.guestCount}
+                              </span>
+                            )}
+                            {player.status !== "Attending" && (
+                              <span className="text-gray-500 text-xs flex-shrink-0">
+                                (không đi, bạn đi thay)
                               </span>
                             )}
                             {player.isLate && (

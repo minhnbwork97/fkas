@@ -88,7 +88,8 @@ export async function GET(
         memberAttended: actual?.memberAttended ?? intent.status === "Attending",
         guestsAttended:
           actual?.guestsAttended ??
-          (intent.status === "Attending" ? intent.guestCount : 0),
+          // Friends may come even when the member doesn't
+          intent.guestCount,
         changedSinceSettlement,
       };
     });
