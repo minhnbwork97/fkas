@@ -34,13 +34,20 @@ export async function GET(req: NextRequest) {
       idsParam === null ? debts : debts.filter((d) => idsParam.split(",").includes(d.settlementId));
     const total = picked.reduce((sum, d) => sum + d.amount, 0);
 
-    // The open match's own fee, if it exists and is already paid
-    const currentPaid = currentMatchId
-      ? await prisma.settlement.findFirst({
-          where: { matchId: currentMatchId, playerId: player.id, paid: true },
-          select: { amount: true },
-        })
-      : null;
+    // The open match itself, and its fee if already paid, so the form can
+    // show a row for it even when there's nothing to pay
+    const [currentMatch, currentPaid] = currentMatchId
+      ? await Promise.all([
+          prisma.match.findUnique({
+            where: { id: currentMatchId },
+            select: { dateTime: true },
+          }),
+          prisma.settlement.findFirst({
+            where: { matchId: currentMatchId, playerId: player.id, paid: true },
+            select: { amount: true },
+          }),
+        ])
+      : [null, null];
 
     let qrCodeUrl: string | null = null;
     const bankInfo = total > 0 ? getBankInfo() : null;
@@ -60,6 +67,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       player,
       debts,
+      currentMatch: currentMatch
+        ? { matchId: currentMatchId, matchDate: currentMatch.dateTime.toISOString() }
+        : null,
       currentPaid: currentPaid ? { amount: currentPaid.amount } : null,
       total,
       qrCodeUrl,
