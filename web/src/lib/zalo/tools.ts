@@ -160,7 +160,8 @@ export function buildTools(ctx: ToolContext): ToolSet {
     }),
 
     get_my_debts: tool({
-      description: "Các trận người hỏi chưa đóng tiền sân (kèm settlementId) và tổng tiền còn nợ.",
+      description:
+        "Các trận người hỏi chưa đóng tiền sân (kèm settlementId), tổng tiền còn nợ, và payAllLink để trả gộp tất cả bằng 1 mã QR khi nợ nhiều trận.",
       inputSchema: z.object({}),
       execute: async () => {
         if (ctx.isGroup) return PRIVATE_ONLY;
@@ -168,6 +169,11 @@ export function buildTools(ctx: ToolContext): ToolSet {
         return {
           ...debts,
           matches: debts.matches.map((m) => ({ ...m, payLink: `${siteUrl()}${m.payLink}` })),
+          // The latest match's payment page lists the others and has one QR for all
+          payAllLink:
+            debts.matches.length > 1
+              ? `${siteUrl()}${debts.matches[debts.matches.length - 1]!.payLink}`
+              : undefined,
         };
       },
     }),

@@ -131,6 +131,9 @@ export function formatMatchPaymentDescription(
     const asciiName = playerName
       .normalize("NFD")
       .replace(/\p{Diacritic}+/gu, "")
+      // "Đ/đ" has no decomposed form, so map it before stripping non-ASCII
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
       .replace(/[^a-zA-Z0-9 ]+/g, "")
       .trim();
     if (asciiName) {
@@ -140,4 +143,23 @@ export function formatMatchPaymentDescription(
 
   // VietQR addInfo recommended max length ~50 chars; truncate defensively
   return base.length > 50 ? base.slice(0, 50) : base;
+}
+
+/**
+ * Format description for paying several matches in one transfer,
+ * e.g. "FKAS 3 tran - Nguyen Dinh Loi" (ASCII, max ~50 chars)
+ */
+export function formatDebtsPaymentDescription(
+  matchCount: number,
+  playerName?: string
+): string {
+  const asciiName = (playerName ?? "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}+/gu, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .replace(/[^a-zA-Z0-9 ]+/g, "")
+    .trim();
+  const base = `FKAS ${matchCount} tran`;
+  return (asciiName ? `${base} - ${asciiName}` : base).slice(0, 50);
 }
