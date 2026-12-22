@@ -5,7 +5,7 @@ import { executeTransaction } from "./transaction";
 /**
  * Fees a player can pay from a match's payment page: every unpaid fee of a
  * settled match, plus the open match's own fee (shown there even before the
- * match is marked settled). The open match comes first, then oldest first.
+ * match is marked settled). The open match comes first, then newest first.
  */
 export async function payableDebts(playerId: string, currentMatchId?: string) {
   const rows = await prisma.settlement.findMany({
@@ -18,7 +18,7 @@ export async function payableDebts(playerId: string, currentMatchId?: string) {
       ],
     },
     include: { match: { select: { id: true, dateTime: true } } },
-    orderBy: { match: { dateTime: "asc" } },
+    orderBy: { match: { dateTime: "desc" } },
   });
   const debts = rows.map((s) => ({
     settlementId: s.id,
